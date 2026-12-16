@@ -432,7 +432,7 @@ def widget():
     jump('keys', no(same('GS', 'AnnouncedState')))
     jump('keys', no(read('GS', gs, 'bDisableClientMods')))
     jump('keys', no(static('MordhauUtilityLibrary', 'IsOfficialServer', module=GAME)))
-    local_chat('keys', 'EmoteMirror: F6 to mirror emotes, F7 for voice lines')
+    local_chat('keys', f'{MOD_NAME}: F6 to mirror emotes, F7 for voice lines')
     put('AnnouncedState', var('GS'))
 
     # Poll the held state because viewport Tick may miss a one-frame press.
@@ -571,7 +571,6 @@ def widget():
     put('LocalNet', call('Me', char, 'GetCurrentNetMotion'))
     jump('released', equal(member('LocalNet', 'Id'), var('LocalId')))
     jump('released', equal(member('LocalNet', 'MotionParam0'), var('LocalEmote')))
-    # D4 lost replacements by sending a feint and a start in the same frame.
     # Let Mordhau transition directly from the verified mirrored gesture to the new one.
     jump('replace', equal(var('NewGesture'), OFF))
     jump('waiting', equal(var('Retire'), ON))

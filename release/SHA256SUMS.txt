@@ -1,2 +1,0 @@
-5770592fbc57980f3a893a623bfc1610edb121f118747b41dbc4879964cb0eff  EmoteMirror-v0.1.0-beta.1-Windows.zip
-7b204fba59d05731d8577fc873906be7396fc83a31e568fc7d7f62f45c39c9ea  EmoteMirror-v0.1.0-beta.1-macOS.zip

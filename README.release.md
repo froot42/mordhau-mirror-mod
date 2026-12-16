@@ -1,11 +1,11 @@
-# EmoteMirror
+# MirrorMod
 
 Mirror another player's emotes, jumps, crouches and voice lines on Mordhau community servers that allow client mods.
 
 ## Install
 
 1. Close Mordhau and make sure the [ClientSide Mod AutoLoader](https://mordhau.mod.io/clientside-mod-autoloader) is installed.
-2. Extract the entire ZIP and open the `EmoteMirror` folder.
+2. Extract the entire ZIP and open the `MirrorMod` folder.
 3. Run the installer for your platform.
    - **Windows** — Double-click `Install.bat`. If prompted, enter the path to the folder containing `Mordhau\Content`.
    - **macOS with CrossOver** — Double-click `Install.command`. You'll need Python 3.9 or later and a CrossOver bottle named `Steam`.

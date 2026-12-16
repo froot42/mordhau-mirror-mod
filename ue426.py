@@ -1,4 +1,4 @@
-"""Small UE 4.26 Windows cooked-package writer for EmoteMirror. Python 3.9+."""
+"""Small UE 4.26 Windows cooked-package writer for MirrorMod. Python 3.9+."""
 import hashlib
 import struct
 import zlib
@@ -8,7 +8,7 @@ CORE = '/Script/CoreUObject'
 ENGINE = '/Script/Engine'
 UMG = '/Script/UMG'
 GAME = '/Script/Mordhau'
-MOD_NAME = 'EmoteMirror'
+MOD_NAME = 'MirrorMod'
 ROOT = f'/Game/Mordhau/Maps/{MOD_NAME}/'
 TAG = bytes.fromhex('c1832a9e')
 
@@ -33,7 +33,7 @@ def name_entry(s):
 
 
 def pak(files):
-    """Legacy FPakInfo v5, uncompressed entries, relative to the game's Content tree."""
+    """FPakInfo v5, uncompressed entries, relative to the game's Content tree."""
     data = bytearray()
     index = bytearray(string('../../../Mordhau/Content/' + ROOT[6:]) + ints(len(files)))
     for path, content in sorted(files.items()):

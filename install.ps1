@@ -46,12 +46,12 @@ if (Get-Process -Name 'Mordhau', 'Mordhau-Win64-Shipping' -ErrorAction SilentlyC
 if (!$GamePath) { $GamePath = Find-Mordhau }
 $paks = Join-Path $GamePath 'Mordhau\Content\CustomPaks'
 $ini = Join-Path $env:LOCALAPPDATA 'Mordhau\Saved\Config\WindowsClient\Game.ini'
-$source = Join-Path $PSScriptRoot 'dist\EmoteMirror.pak'
-$target = Join-Path $paks 'EmoteMirror.pak'
+$source = Join-Path $PSScriptRoot 'dist\MirrorMod.pak'
+$target = Join-Path $paks 'MirrorMod.pak'
 $receipt = "$target.sha256"
 $header = '[/AutoLoader/BP_AutoLoaderActor.BP_AutoLoaderActor_C]'
 $startup = 'ModStartupMap=/AutoLoader/ClientModNew_MainMenu.ClientModNew_MainMenu'
-$entry = 'ClientMods=/Game/Mordhau/Maps/EmoteMirror/BP_EmoteMirror.BP_EmoteMirror_C'
+$entry = 'ClientMods=/Game/Mordhau/Maps/MirrorMod/BP_MirrorMod.BP_MirrorMod_C'
 
 if (!(Test-Path -LiteralPath $paks -PathType Container)) { throw "CustomPaks not found at $paks" }
 if (!$Remove -and !(Test-Path -LiteralPath (Join-Path $paks 'AutoLoaderWindowsClient.pak'))) {
@@ -82,8 +82,8 @@ if (!$Remove) {
     $newline = if ($original.Contains("`r`n")) { "`r`n" } else { "`n" }
     $index = $section[0].Index + $section[0].Value.TrimEnd("`r").Length
     $updated = $updated.Insert($index, $newline + $entry)
-    if (!(Test-Path -LiteralPath "$ini.before-EmoteMirror")) {
-        [IO.File]::Copy($ini, "$ini.before-EmoteMirror")
+    if (!(Test-Path -LiteralPath "$ini.before-MirrorMod")) {
+        [IO.File]::Copy($ini, "$ini.before-MirrorMod")
     }
     [IO.File]::Copy($source, $target, $true)
     [IO.File]::WriteAllText($receipt, $hash)
@@ -100,7 +100,7 @@ if ($updated -cne $original) {
 if ($Remove) {
     [IO.File]::Delete($target)
     [IO.File]::Delete($receipt)
-    Write-Host 'EmoteMirror removed.'
+    Write-Host 'MirrorMod removed.'
 } else {
-    Write-Host "EmoteMirror installed in $paks."
+    Write-Host "MirrorMod installed in $paks."
 }

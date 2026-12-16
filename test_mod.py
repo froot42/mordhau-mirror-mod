@@ -25,7 +25,7 @@ def unpack(data):
     index = data[start:-45]
     assert len(index) == size and hashlib.sha1(index).digest() == digest
     r = Reader(index)
-    assert r.string() == '../../../Mordhau/Content/Mordhau/Maps/EmoteMirror/'
+    assert r.string() == '../../../Mordhau/Content/Mordhau/Maps/MirrorMod/'
     files = {}
     for _ in range(r.i()):
         name = r.string()
@@ -197,11 +197,11 @@ class Script(Reader):
 
 
 class TestMod(unittest.TestCase):
-    JOIN_HINT = ('EmoteMirror', 'EmoteMirror: F6 to mirror emotes, F7 for voice lines')
+    JOIN_HINT = ('MirrorMod', 'MirrorMod: F6 to mirror emotes, F7 for voice lines')
 
     @classmethod
     def setUpClass(cls):
-        data = (Path(__file__).parent / 'dist/EmoteMirror.pak').read_bytes()
+        data = (Path(__file__).parent / 'dist/MirrorMod.pak').read_bytes()
         assert data == pak({**build.loader(), **build.widget()})
         files = unpack(data)
         assert len(files) == 4
@@ -382,7 +382,7 @@ class TestMod(unittest.TestCase):
         self.step()
         self.gesture(5, 1)
         self.step()
-        self.assertEqual(self.chat, [self.JOIN_HINT, ('EmoteMirror', 'Mirroring Tester')])
+        self.assertEqual(self.chat, [self.JOIN_HINT, ('MirrorMod', 'Mirroring Tester')])
 
     def test_jump_once_per_takeoff_alongside_gestures_and_voice(self):
         self.step(('F6', 'F7'))
@@ -498,15 +498,15 @@ class TestMod(unittest.TestCase):
         self.leader.update(bIsCrouched=True, airborne=True, vertical=320)
         self.step('F7')
         self.step('RightShift')
-        self.assertIn(f'[EmoteMirror {build.VERSION}] Probe remote ReplicatedVoiceCommand=71', self.traces)
+        self.assertIn(f'[MirrorMod {build.VERSION}] Probe remote ReplicatedVoiceCommand=71', self.traces)
         self.step('F7')
         self.leader['ReplicatedVoiceCommand'] = 0x2a
         self.step()
         self.assertEqual(self.voice_requests, [7])
         self.assertFalse(self.movement)
         self.assertFalse(self.actions)
-        self.assertEqual(self.chat, [self.JOIN_HINT, ('EmoteMirror', 'Mirroring voice lines of Tester'),
-                                     ('EmoteMirror', 'Stopped mirroring voice lines')])
+        self.assertEqual(self.chat, [self.JOIN_HINT, ('MirrorMod', 'Mirroring voice lines of Tester'),
+                                     ('MirrorMod', 'Stopped mirroring voice lines')])
 
     def test_voice_retarget_and_stop_leave_emote_target_active(self):
         self.step('F6')
@@ -516,14 +516,14 @@ class TestMod(unittest.TestCase):
         self.step()
         self.gesture(4, 8)
         self.step('F7')
-        self.assertEqual(self.chat[-1], ('EmoteMirror', 'Mirroring voice lines of Second'))
+        self.assertEqual(self.chat[-1], ('MirrorMod', 'Mirroring voice lines of Second'))
         self.leader['ReplicatedVoiceCommand'] = 0x3a
         self.step()
         self.assertFalse(self.voice_requests)
         other['ReplicatedVoiceCommand'] = 0x25
         self.step()
         self.step('F7')
-        self.assertEqual(self.chat[-1], ('EmoteMirror', 'Stopped mirroring voice lines'))
+        self.assertEqual(self.chat[-1], ('MirrorMod', 'Stopped mirroring voice lines'))
         other['ReplicatedVoiceCommand'] = 0x16
         self.gesture(5, 2)
         self.step()
@@ -556,7 +556,7 @@ class TestMod(unittest.TestCase):
         self.assertEqual(self.cooldown_writes, [0, 0])
         self.assertGreater(self.me['NextAllowedVoiceCommandTime'], self.now)
         self.assertEqual(self.actions, [('start', 8)])
-        self.assertIn(f'[EmoteMirror {build.VERSION}] Matched voice variant=2', self.traces)
+        self.assertIn(f'[MirrorMod {build.VERSION}] Matched voice variant=2', self.traces)
         self.now += 2
         self.step()
         self.assertEqual(len(self.voice_requests), 3)
@@ -568,7 +568,7 @@ class TestMod(unittest.TestCase):
             self.leader['ReplicatedVoiceCommand'] = variant << 4
             self.voice_results = [self.audio(0, variant)]
             self.step()
-            self.assertIn(f'[EmoteMirror {build.VERSION}] Matched voice variant={variant}', self.traces)
+            self.assertIn(f'[MirrorMod {build.VERSION}] Matched voice variant={variant}', self.traces)
         self.assertEqual(self.voice_requests, [0, 0, 0])
         self.assertFalse(self.stopped_audio)
         self.assertFalse(self.cooldown_writes)
@@ -610,7 +610,7 @@ class TestMod(unittest.TestCase):
                 self.assertEqual(self.voice_requests, [7])
                 self.assertFalse(self.cooldown_writes)
                 self.assertFalse(self.stopped_audio)
-                self.assertIn(f'[EmoteMirror {build.VERSION}] Voice variant unconfirmed', self.traces)
+                self.assertIn(f'[MirrorMod {build.VERSION}] Voice variant unconfirmed', self.traces)
 
     def test_unavailable_voice_variant_is_bounded(self):
         self.step('F7')
@@ -632,11 +632,11 @@ class TestMod(unittest.TestCase):
         self.panel['LastPlayerState'] = {'PawnPrivate': other, 'name': 'Second'}
         self.leader['ReplicatedVoiceCommand'] = 0x3a
         self.step('F6')
-        self.assertEqual(self.chat[-1], ('EmoteMirror', 'Mirroring emotes of Second'))
+        self.assertEqual(self.chat[-1], ('MirrorMod', 'Mirroring emotes of Second'))
         self.step()
         self.delay_cancel = True
         self.step('F6')
-        self.assertEqual(self.chat[-1], ('EmoteMirror', 'Stopped mirroring emotes'))
+        self.assertEqual(self.chat[-1], ('MirrorMod', 'Stopped mirroring emotes'))
         self.leader['ReplicatedVoiceCommand'] = 0x25
         for _ in range(30):
             self.step()
@@ -654,13 +654,13 @@ class TestMod(unittest.TestCase):
         other['dead'] = True
         self.gesture(1, 3)
         self.step()
-        self.assertEqual(self.chat[-1], ('EmoteMirror', 'Stopped mirroring voice lines'))
+        self.assertEqual(self.chat[-1], ('MirrorMod', 'Stopped mirroring voice lines'))
         self.assertEqual(self.actions, [('start', 3)])
         other['dead'] = False
         self.step('F7')
         self.leader['dead'] = True
         self.step()
-        self.assertEqual(self.chat[-1], ('EmoteMirror', 'Stopped mirroring emotes'))
+        self.assertEqual(self.chat[-1], ('MirrorMod', 'Stopped mirroring emotes'))
         other['ReplicatedVoiceCommand'] = 0x16
         self.step()
         self.assertEqual(self.voice_requests, [6])
@@ -707,7 +707,7 @@ class TestMod(unittest.TestCase):
                 self.step()
                 self.assertFalse(self.voice_requests)
                 self.assertFalse(self.values['VoiceEnabled'])
-                self.assertEqual(self.chat[-1], ('EmoteMirror', 'Stopped mirroring voice lines'))
+                self.assertEqual(self.chat[-1], ('MirrorMod', 'Stopped mirroring voice lines'))
 
     def test_delayed_start_is_cancelled_on_remote_stop(self):
         self.delay_start = True
@@ -790,14 +790,14 @@ class TestMod(unittest.TestCase):
         self.panel['LastPlayerState'] = {'PawnPrivate': second, 'name': 'Second'}
         self.step(True)
         self.assertIs(self.values['Leader'], second)
-        self.assertEqual(self.chat, [self.JOIN_HINT, ('EmoteMirror', 'Mirroring Tester'),
-                                     ('EmoteMirror', 'Mirroring Second')])
+        self.assertEqual(self.chat, [self.JOIN_HINT, ('MirrorMod', 'Mirroring Tester'),
+                                     ('MirrorMod', 'Mirroring Second')])
         self.assertEqual(self.actions, [('start', 5), ('start', 5)])
         self.step()
         self.step(True)
         self.step()
         self.assertFalse(self.values['Following'])
-        self.assertEqual(self.chat[-1], ('EmoteMirror', 'Stopped mirroring'))
+        self.assertEqual(self.chat[-1], ('MirrorMod', 'Stopped mirroring'))
         self.assertEqual(len(self.chat), 4)
         self.assertEqual(self.actions[-1], ('stop',))
 
@@ -810,12 +810,12 @@ class TestMod(unittest.TestCase):
         self.step(True)
         self.assertIs(self.values['Leader'], second)
         self.assertEqual(self.actions, [('start', 3), ('stop',)])
-        self.assertEqual(self.chat[-1], ('EmoteMirror', 'Mirroring Other'))
+        self.assertEqual(self.chat[-1], ('MirrorMod', 'Mirroring Other'))
         self.step()
         self.panel['isPlayer'] = False
         self.step(True)
         self.assertFalse(self.values['Following'])
-        self.assertEqual(self.chat[-1], ('EmoteMirror', 'Stopped mirroring'))
+        self.assertEqual(self.chat[-1], ('MirrorMod', 'Stopped mirroring'))
 
     def test_manual_takeover_not_replaced(self):
         self.gesture(1, 8)
@@ -830,7 +830,7 @@ class TestMod(unittest.TestCase):
         self.me['dead'] = True
         self.step()
         self.step()
-        self.assertEqual(self.chat.count(('EmoteMirror', 'Stopped mirroring')), 1)
+        self.assertEqual(self.chat.count(('MirrorMod', 'Stopped mirroring')), 1)
 
     def test_unconfirmed_request_expires_before_manual_emote(self):
         self.delay_start = True
@@ -866,20 +866,20 @@ class TestMod(unittest.TestCase):
     def test_input_probe_and_startup_are_not_repeated(self):
         for _ in range(60):
             self.step('RightShift')
-        self.assertEqual(self.traces.count(f'[EmoteMirror {build.VERSION}] Tick level=TestMap'), 1)
-        self.assertEqual(self.traces.count(f'[EmoteMirror {build.VERSION}] Right Shift detected'), 1)
+        self.assertEqual(self.traces.count(f'[MirrorMod {build.VERSION}] Tick level=TestMap'), 1)
+        self.assertEqual(self.traces.count(f'[MirrorMod {build.VERSION}] Right Shift detected'), 1)
         self.assertFalse(self.actions)
         self.step(True)
         self.gesture(5, 3)
         self.step('RightShift')
-        self.assertIn(f'[EmoteMirror {build.VERSION}] Probe remote MotionParam0=3', self.traces)
-        self.assertIn(f'[EmoteMirror {build.VERSION}] Local MotionParam0=3', self.traces)
+        self.assertIn(f'[MirrorMod {build.VERSION}] Probe remote MotionParam0=3', self.traces)
+        self.assertIn(f'[MirrorMod {build.VERSION}] Local MotionParam0=3', self.traces)
         self.assertTrue(self.values['Following'])
 
     def test_hud_diagnostic(self):
         self.panel = None
         self.step(True)
-        self.assertIn(f'[EmoteMirror {build.VERSION}] TargetInfo missing', self.traces)
+        self.assertIn(f'[MirrorMod {build.VERSION}] TargetInfo missing', self.traces)
         self.assertFalse(self.actions)
 
     def test_follow_switch_repeat_stop(self):
@@ -914,8 +914,8 @@ class TestMod(unittest.TestCase):
         self.step()
         self.step(True)
         self.assertFalse(self.actions)
-        self.assertIn(f'[EmoteMirror {build.VERSION}] Official server', self.traces)
-        self.assertIn(f'[EmoteMirror {build.VERSION}] Server disabled client mods', self.traces)
+        self.assertIn(f'[MirrorMod {build.VERSION}] Official server', self.traces)
+        self.assertIn(f'[MirrorMod {build.VERSION}] Server disabled client mods', self.traces)
         self.assertFalse(self.chat)
 
     def test_follow_and_probe_without_server_classification(self):
@@ -924,7 +924,7 @@ class TestMod(unittest.TestCase):
         self.step(True)
         self.step('RightShift')
         self.assertEqual(self.actions, [('start', 4)])
-        self.assertIn(f'[EmoteMirror {build.VERSION}] Probe remote MotionParam0=4', self.traces)
+        self.assertIn(f'[MirrorMod {build.VERSION}] Probe remote MotionParam0=4', self.traces)
         self.assertTrue(self.values['Following'])
 
     def test_no_player_and_target_death(self):

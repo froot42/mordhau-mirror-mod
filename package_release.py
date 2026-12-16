@@ -5,8 +5,10 @@ import re
 import sys
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+from ue426 import MOD_NAME
+
 ROOT = Path(__file__).resolve().parent
-COMMON = ['README.md', 'dist/EmoteMirror.pak']
+COMMON = ['README.md', f'dist/{MOD_NAME}.pak']
 INSTALLERS = {
     'Windows': ['Install.bat', 'Uninstall.bat', 'install.ps1'],
     'macOS': ['Install.command', 'Uninstall.command', 'Debug.command',
@@ -21,11 +23,11 @@ def package(tag):
     output.mkdir(exist_ok=True)
     checksums = []
     for platform, files in INSTALLERS.items():
-        path = output / f'EmoteMirror-{tag}-{platform}.zip'
+        path = output / f'{MOD_NAME}-{tag}-{platform}.zip'
         with ZipFile(path, 'w') as archive:
             for name in COMMON + files:
                 # Preserve Finder launch permissions when packaging on Windows.
-                info = ZipInfo('EmoteMirror/' + name)
+                info = ZipInfo(f'{MOD_NAME}/{name}')
                 info.create_system = 3
                 info.external_attr = (0o100755 if name.endswith('.command') else 0o100644) << 16
                 source = 'README.release.md' if name == 'README.md' else name

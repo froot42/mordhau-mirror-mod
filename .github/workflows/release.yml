@@ -1,0 +1,30 @@
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Build mod
+        run: python build.py
+      - name: Test mod and installers
+        run: python -m unittest -v
+      - name: Package installers
+        run: python package_release.py "$env:GITHUB_REF_NAME"
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $options = if ($tag.Contains('-')) { '--prerelease' } else { '--latest' }
+          gh release create $tag --verify-tag --generate-notes $options "release/MirrorMod-$tag-Windows.zip" "release/MirrorMod-$tag-macOS.zip" release/SHA256SUMS.txt

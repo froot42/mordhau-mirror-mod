@@ -1,4 +1,4 @@
-"""Show EmoteMirror diagnostics from the local CrossOver bottle."""
+"""Show MirrorMod diagnostics from the local CrossOver bottle."""
 import argparse
 from pathlib import Path
 import time
