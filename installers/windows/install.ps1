@@ -46,12 +46,18 @@ if (Get-Process -Name 'Mordhau', 'Mordhau-Win64-Shipping' -ErrorAction SilentlyC
 if (!$GamePath) { $GamePath = Find-Mordhau }
 $paks = Join-Path $GamePath 'Mordhau\Content\CustomPaks'
 $ini = Join-Path $env:LOCALAPPDATA 'Mordhau\Saved\Config\WindowsClient\Game.ini'
-$source = Join-Path $PSScriptRoot 'dist\MirrorMod.pak'
+$dist = Join-Path $PSScriptRoot 'dist'
+if (!(Test-Path -LiteralPath $dist) -and (Split-Path (Split-Path $PSScriptRoot) -Leaf) -eq 'installers') {
+    $dist = Join-Path $PSScriptRoot '..\..\dist'
+}
+$manifest = [IO.File]::ReadAllText((Join-Path $dist 'manifest.json')) | ConvertFrom-Json
+$source = Join-Path $dist 'MirrorMod.pak'
 $target = Join-Path $paks 'MirrorMod.pak'
 $receipt = "$target.sha256"
 $header = '[/AutoLoader/BP_AutoLoaderActor.BP_AutoLoaderActor_C]'
 $startup = 'ModStartupMap=/AutoLoader/ClientModNew_MainMenu.ClientModNew_MainMenu'
-$entry = 'ClientMods=/Game/Mordhau/Maps/MirrorMod/BP_MirrorMod.BP_MirrorMod_C'
+$entry = $manifest.client_line
+if (!$entry) { throw 'Missing AutoLoader entry in manifest.json.' }
 
 if (!(Test-Path -LiteralPath $paks -PathType Container)) { throw "CustomPaks not found at $paks" }
 if (!$Remove -and !(Test-Path -LiteralPath (Join-Path $paks 'AutoLoaderWindowsClient.pak'))) {
@@ -102,5 +108,5 @@ if ($Remove) {
     [IO.File]::Delete($receipt)
     Write-Host 'MirrorMod removed.'
 } else {
-    Write-Host "MirrorMod installed in $paks."
+    Write-Host "MirrorMod $($manifest.version) installed in $paks."
 }

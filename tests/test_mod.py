@@ -3,10 +3,9 @@ import hashlib
 import io
 import struct
 import unittest
-from pathlib import Path
 
-import build
-from ue426 import pak
+from src import build
+from src.ue426 import pak
 
 
 class Reader(io.BytesIO):
@@ -201,7 +200,7 @@ class TestMod(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        data = (Path(__file__).parent / 'dist/MirrorMod.pak').read_bytes()
+        data = (build.DIST / 'MirrorMod.pak').read_bytes()
         assert data == pak({**build.loader(), **build.widget()})
         files = unpack(data)
         assert len(files) == 4

@@ -10,17 +10,19 @@ permissions:
 jobs:
   release:
     runs-on: windows-latest
+    env:
+      MIRRORMOD_VERSION: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Build mod
-        run: python build.py
+        run: python -m src.build
       - name: Test mod and installers
         run: python -m unittest -v
       - name: Package installers
-        run: python package_release.py "$env:GITHUB_REF_NAME"
+        run: python -m scripts.package_release
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,20 +1,27 @@
 """Install or remove MirrorMod in a Steam CrossOver bottle while Mordhau is closed."""
 import argparse
 import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
 import tempfile
 
-from build import CLIENT_LINE, MOD_NAME, VERSION
+HERE = Path(__file__).resolve().parent
+DIST = HERE / 'dist'
+if HERE.parent.name == 'installers' and not DIST.exists():
+    DIST = HERE.parents[1] / 'dist'
+PAK = DIST / 'MirrorMod.pak'
+MOD_NAME = PAK.stem
+MANIFEST = json.loads((DIST / 'manifest.json').read_text(encoding='ascii'))
+VERSION = MANIFEST['version']
+LINE = MANIFEST['client_line'].encode('ascii')
 
 BOTTLE = Path.home() / 'Library/Application Support/CrossOver/Bottles/Steam'
 GAME = Path('drive_c/Program Files (x86)/Steam/steamapps/common/Mordhau/Mordhau')
 INI = Path('drive_c/users/crossover/AppData/Local/Mordhau/Saved/Config/WindowsClient/Game.ini')
-PAK = Path(__file__).parent / 'dist' / f'{MOD_NAME}.pak'
 SECTION = b'[/AutoLoader/BP_AutoLoaderActor.BP_AutoLoaderActor_C]'
 STARTUP = b'ModStartupMap=/AutoLoader/ClientModNew_MainMenu.ClientModNew_MainMenu'
-LINE = CLIENT_LINE.encode('ascii')
 
 
 def edit(data, remove):

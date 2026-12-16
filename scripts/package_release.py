@@ -1,37 +1,40 @@
-"""Package the built mod and the files required by each installer."""
+"""Bundle each installer with the tested build and the player guide."""
 import hashlib
+import json
 from pathlib import Path
-import re
-import sys
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-from ue426 import MOD_NAME
+from src.build import CLIENT_LINE, DIST, MOD_NAME, VERSION
 
-ROOT = Path(__file__).resolve().parent
-COMMON = ['README.md', f'dist/{MOD_NAME}.pak']
+ROOT = Path(__file__).resolve().parents[1]
 INSTALLERS = {
     'Windows': ['Install.bat', 'Uninstall.bat', 'install.ps1'],
-    'macOS': ['Install.command', 'Uninstall.command', 'Debug.command',
-              'install.py', 'debug.py', 'build.py', 'ue426.py'],
+    'macOS': ['Install.command', 'Uninstall.command', 'Debug.command', 'install.py', 'debug.py'],
 }
 
 
-def package(tag):
-    if not re.fullmatch(r'v[0-9][0-9A-Za-z.+-]*', tag):
-        raise ValueError('Expected a version tag such as v1.0.0 or v1.0.0-beta.1')
-    output = ROOT / 'release'
+def package(output=ROOT / 'release'):
+    manifest = DIST / 'manifest.json'
+    if json.loads(manifest.read_text(encoding='ascii')) != {'version': VERSION, 'client_line': CLIENT_LINE}:
+        raise ValueError('Build metadata changed. Run python -m src.build before packaging.')
+    common = {
+        'README.md': ROOT / 'docs/README.release.md',
+        f'dist/{MOD_NAME}.pak': DIST / f'{MOD_NAME}.pak',
+        'dist/manifest.json': manifest,
+    }
     output.mkdir(exist_ok=True)
     checksums = []
     for platform, files in INSTALLERS.items():
-        path = output / f'{MOD_NAME}-{tag}-{platform}.zip'
+        folder = ROOT / 'installers' / platform.lower()
+        sources = common | {name: folder / name for name in files}
+        path = output / f'{MOD_NAME}-{VERSION}-{platform}.zip'
         with ZipFile(path, 'w') as archive:
-            for name in COMMON + files:
+            for name, source in sources.items():
                 # Preserve Finder launch permissions when packaging on Windows.
                 info = ZipInfo(f'{MOD_NAME}/{name}')
                 info.create_system = 3
                 info.external_attr = (0o100755 if name.endswith('.command') else 0o100644) << 16
-                source = 'README.release.md' if name == 'README.md' else name
-                data = (ROOT / source).read_bytes()
+                data = source.read_bytes()
                 if name.endswith('.bat'):
                     data = data.replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')
                 elif name.endswith('.command'):
@@ -42,4 +45,4 @@ def package(tag):
 
 
 if __name__ == '__main__':
-    package(sys.argv[1])
+    package()

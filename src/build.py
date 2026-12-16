@@ -1,10 +1,15 @@
-"""Generate the client mod directly on macOS, with no editor or extracted assets."""
+"""Generate the client mod from Python, with no editor or extracted assets."""
+import json
+import os
 from pathlib import Path
+import re
 import struct
-from ue426 import (BYTE, CORE, ENGINE, GAME, MOD_NAME, NULL, ROOT, SELF, UMG, Event, Expr, Package,
-                   context, ints, literal, number, obj, object_type, pak, ptr, seq)
 
-VERSION = 'D11'
+from .ue426 import (BYTE, CORE, ENGINE, GAME, MOD_NAME, NULL, ROOT, SELF, UMG, Event, Expr, Package,
+                    context, ints, literal, number, obj, object_type, pak, ptr, seq)
+
+DIST = Path(__file__).resolve().parents[1] / 'dist'
+VERSION = os.environ.get('MIRRORMOD_VERSION', 'dev')
 MAX_VOICE_ATTEMPTS = 128
 LOADER = f'BP_{MOD_NAME}'
 WIDGET = f'WBP_{MOD_NAME}'
@@ -682,8 +687,12 @@ def widget():
 
 
 if __name__ == '__main__':
-    target = Path(__file__).parent / 'dist' / f'{MOD_NAME}.pak'
-    target.parent.mkdir(exist_ok=True)
+    if VERSION != 'dev' and not re.fullmatch(r'v[0-9][0-9A-Za-z.+-]*', VERSION):
+        raise SystemExit('Expected a version tag such as v1.0.0 or v1.0.0-beta.1')
+    DIST.mkdir(exist_ok=True)
+    target = DIST / f'{MOD_NAME}.pak'
     target.write_bytes(pak({**loader(), **widget()}))
-    print(target, target.stat().st_size, 'bytes')
+    manifest = {'version': VERSION, 'client_line': CLIENT_LINE}
+    (DIST / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='ascii')
+    print(target, VERSION, target.stat().st_size, 'bytes')
     print(CLIENT_LINE)

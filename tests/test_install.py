@@ -6,12 +6,22 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
+from zipfile import ZipFile
 
-import install
+from installers.macos import install
+from scripts.package_release import package
 
 POWERSHELL = shutil.which('powershell.exe') or shutil.which('pwsh')
+
+
+def extract_release(root, platform):
+    package(root)
+    with ZipFile(root / f'MirrorMod-{install.VERSION}-{platform}.zip') as archive:
+        archive.extractall(root)
+    return root / 'MirrorMod'
 
 
 @unittest.skipUnless(POWERSHELL, 'PowerShell unavailable')
@@ -20,6 +30,7 @@ class TestWindowsInstall(unittest.TestCase):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
+        self.script = extract_release(self.root, 'Windows') / 'install.ps1'
         self.game = self.root / 'Steam Games [test]' / 'Mordhau'
         self.target = self.game / 'Mordhau/Content/CustomPaks/MirrorMod.pak'
         self.target.parent.mkdir(parents=True)
@@ -34,7 +45,7 @@ class TestWindowsInstall(unittest.TestCase):
     def run_installer(self, *args, error=None):
         result = subprocess.run(
             [POWERSHELL, '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass',
-             '-File', str(Path(__file__).with_name('install.ps1')), '-GamePath', str(self.game), *args],
+             '-File', str(self.script), '-GamePath', str(self.game), *args],
             env=dict(os.environ, LOCALAPPDATA=str(self.root)), capture_output=True, timeout=30)
         if error is None:
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -107,6 +118,21 @@ class TestInstall(unittest.TestCase):
             self.assertFalse(self.target.exists())
             self.assertFalse(self.receipt.exists())
             self.assertEqual(self.ini.read_bytes(), self.original + extra)
+
+    def test_standalone_release(self):
+        folder = extract_release(self.bottle, 'macOS')
+
+        def run(script, *args):
+            return subprocess.check_output(
+                [sys.executable, '-E', '-S', script, '--bottle', str(self.bottle), *args],
+                cwd=folder, text=True, timeout=30)
+
+        self.assertIn(f'MirrorMod {install.VERSION} installed', run('install.py'))
+        self.assertEqual(self.target.read_bytes(), install.PAK.read_bytes())
+        self.assertIn(f'Installed package matches MirrorMod {install.VERSION}', run('debug.py'))
+        run('install.py', '--remove')
+        self.assertFalse(self.target.exists())
+        self.assertEqual(self.ini.read_bytes(), self.original)
 
     def test_upgrade_with_matching_receipt(self):
         self.target.write_bytes(b'previous release')

@@ -3,8 +3,7 @@ import argparse
 from pathlib import Path
 import time
 
-from build import MOD_NAME, VERSION
-from install import BOTTLE, GAME, INI, LINE, PAK
+from install import BOTTLE, GAME, INI, LINE, MOD_NAME, PAK, VERSION
 
 
 def report(bottle):
